@@ -105,7 +105,7 @@ function(cstl_add_lib)
 	endif()
 
 	# --- Header + Static + Shared ------------------------------------
-	message(STATUS "[Plushie::CStl] ${target_name}")
+	message(VERBOSE "[Plushie::CStl] ${target_name}")
 	# Extract the export name
 	# i.e PlushieCStl_Static -> CStl_Static
 	string(REPLACE "Plushie" "" target_export_name "${target_name}")
@@ -167,7 +167,7 @@ function(cstl_define_alias)
 		# Same name in tree as the installed version
 		add_library(Plushie::${_alias_export_name} ALIAS ${_alias})
 
-		message(STATUS "[Plushie::CStl] ${_alias} -> ${T_CSTL_FULL_NAME}")
+		message(VERBOSE "[Plushie::CStl] ${_alias} -> ${T_CSTL_FULL_NAME}")
 
 		if(${PLUSHIE_CSTL_INCLUDE_INSTALL})
 			install(TARGETS ${_alias} EXPORT PlushieCStlTargets)

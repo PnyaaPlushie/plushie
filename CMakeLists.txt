@@ -103,24 +103,35 @@ set(_plushie_packages "")
 
 foreach(component_dir_name modules modules_lab)
 	
+	# Check top level components
 	set(_source_dir ${CMAKE_CURRENT_LIST_DIR}/${component_dir_name})
 	if(NOT EXISTS ${_source_dir})
 		continue()
 	endif()
-	file(GLOB _child_entries RELATIVE "${_source_dir}" "${_source_dir}/*")
+
+	# We can go one level deep for checking for modules
+	file(GLOB _child_entries CONFIGURE_DEPENDS
+		LIST_DIRECTORIES false RELATIVE "${_source_dir}"
+		"${_source_dir}/*/cmake/PlushiePackage.cmake"
+		"${_source_dir}/*/*/cmake/PlushiePackage.cmake")
+
+	
 	foreach(_entry IN LISTS _child_entries)
-		# set abs path
-		set(_path ${_source_dir}/${_entry})
+
+		# Path to the plushie package file and derive the package dir
+		set(_package_file_path ${_source_dir}/${_entry})
+		get_filename_component(_package_root_dir "${_package_file_path}/../.." ABSOLUTE)
 
 		# Now we can try and get the package name
 		unset(PLUSHIE_PACKAGE_NAME)
-		include("${_path}/cmake/PlushiePackageName.cmake" OPTIONAL) 
+		include("${_package_file_path}" OPTIONAL) 
 		if(NOT DEFINED PLUSHIE_PACKAGE_NAME OR "${PLUSHIE_PACKAGE_NAME}" STREQUAL "")
 			continue()
 		endif()
 
+		# Make the defined package made available
 		FetchContent_Declare(${PLUSHIE_PACKAGE_NAME}
-        	SOURCE_DIR "${_path}"
+        	SOURCE_DIR "${_package_root_dir}"
         	OVERRIDE_FIND_PACKAGE)
     	list(APPEND _plushie_packages ${PLUSHIE_PACKAGE_NAME})
 
